@@ -4,13 +4,42 @@ This is Mailgun-compatible proxy built specifically for Ghost newsletters. Ghost
 
 ## Supported Providers
 
+Built-in Laravel mail transports work out of the box:
+
 - SMTP
 - Sendmail
 - Postmark
 - Amazon SES
 - Resend
 - [Mailbox](https://github.com/RedberryProducts/mailbox-for-laravel) (faking a mailbox without sending it for real, great for local testing)
-- And more if you install other packages by the community
+
+## Community mail transports
+
+Community Laravel mail transport packages can be installed by the application owner and declared through `MAIL_EXTRA_MAILERS`. The proxy still sends through Laravel's selected `MAIL_MAILER`, so custom providers can also be used with Laravel's `roundrobin` and `failover` transports.
+
+For example, to use Emailit:
+
+```bash
+composer require emailit/emailit-laravel
+```
+
+```dotenv
+MAIL_MAILER=emailit
+OUTBOX_PROVIDER=emailit
+MAIL_EXTRA_MAILERS='{"emailit":{"transport":"emailit"}}'
+EMAILIT_API_KEY=...
+```
+
+To spread sends across multiple community transports:
+
+```dotenv
+MAIL_MAILER=roundrobin
+OUTBOX_PROVIDER=roundrobin
+MAIL_EXTRA_MAILERS='{"emailit":{"transport":"emailit"},"maileroo":{"transport":"maileroo"}}'
+MAIL_ROUNDROBIN_MAILERS=emailit,maileroo
+```
+
+Use `MAIL_FAILOVER_MAILERS=emailit,maileroo` with `MAIL_MAILER=failover` when you want Laravel to try providers in order instead.
 
 ## What it does
 
